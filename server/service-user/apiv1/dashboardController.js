@@ -1,4 +1,5 @@
 import {sqlConnectionPool} from '../sqlConnectionPool.js'
+import {fetchDeviceService} from '../deviceService.js';
 
 import {
   HTTP_STATUS_FOR_BAD_REQUEST,
@@ -88,9 +89,8 @@ export async function postDashboardWidgets(request, response){
     await sqlConnection.beginTransaction();
     
     try{
-      const columnsResponse = await fetch(
-        `http://localhost:5200/apiv1/device/${request.deviceIDStr}/columns`,
-        {keepalive: true}
+      const columnsResponse = await fetchDeviceService(
+        `/apiv1/device/${request.deviceIDStr}/columns`,
       );
       if(!columnsResponse.ok)
         throw new Error(`Device service returned HTTP ${columnsResponse.status} when retrieving device columns.`);

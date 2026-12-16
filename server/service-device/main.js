@@ -15,7 +15,8 @@ import {
 import express from "express";
 import cors from "cors";
 
-import http from 'node:http';
+import https from 'node:https';
+import {readFileSync} from 'node:fs';
 
 const app = express();
 app.use(express.json({limit: SERVICE_MAX_REQUEST_BODY_BYTES}));
@@ -36,17 +37,22 @@ app.use(function uncaughtExceptionHandler(exception, request, response, next){
   }
 });
 
-const httpServer = http.createServer({
+const httpsServer = https.createServer({
+  key: readFileSync('../../localhost.key'),
+  cert: readFileSync('../../localhost.crt'),
+  ca: readFileSync('../../selfCA.crt'),
+  requestCert: true,
+  rejectUnauthorized: true,
   connectionsCheckingInterval: GATEWAY_CONNECTIONS_CHECKING_INTERVAL_MS,
   headersTimeout: GATEWAY_HEADERS_TIMEOUT_MS,
   requestTimeout: GATEWAY_REQUEST_TIMEOUT_MS,
 }, app);
 
-webSocketRouter.createSocket(httpServer, "/websocketapiv1");
+webSocketRouter.createSocket(httpsServer, "/websocketapiv1");
 webSocketRouter.begin();
 
 const DEVICE_SERVICE_PORT = Number(process.env.DEVICE_SERVICE_PORT);
-httpServer.listen(DEVICE_SERVICE_PORT, async () => {
+httpsServer.listen(DEVICE_SERVICE_PORT, async () => {
   await sqlConnectionPool.execute("SELECT MAX(deviceID) FROM Honeycomb.Device");
-  console.log(`Honeycomb Device-WebSocket service running on port ${DEVICE_SERVICE_PORT}.`)
+  console.log(`Honeycomb Device-WebSocket service running with mutual TLS on port ${DEVICE_SERVICE_PORT}.`)
 });

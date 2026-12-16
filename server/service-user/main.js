@@ -1,6 +1,8 @@
 import {userRouter} from './apiv1/user.js';
 import {dashboardRouter} from './apiv1/dashboard.js';
 import {sqlConnectionPool} from './sqlConnectionPool.js'
+import https from 'node:https';
+import {readFileSync} from 'node:fs';
 import {HTTP_STATUS_INTERNAL_SERVER_ERROR, SERVICE_MAX_REQUEST_BODY_BYTES} from '../../constraints.js';
 
 import express from "express";
@@ -27,7 +29,15 @@ app.use(function uncaughtExceptionHandler(exception, request, response, next){
   }
 });
 
-app.listen(env.SERVICE_PORT, async () => {
+const httpsServer = https.createServer({
+  key: readFileSync('../../localhost.key'),
+  cert: readFileSync('../../localhost.crt'),
+  ca: readFileSync('../../selfCA.crt'),
+  requestCert: true,
+  rejectUnauthorized: true,
+}, app);
+
+httpsServer.listen(env.SERVICE_PORT, async () => {
   await sqlConnectionPool.execute("SELECT MAX(id) FROM Honeycomb.UserObject");
-  console.log(`Honeycomb server running on port ${env.SERVICE_PORT}.`)
+  console.log(`Honeycomb user service running with mutual TLS on port ${env.SERVICE_PORT}.`)
 });

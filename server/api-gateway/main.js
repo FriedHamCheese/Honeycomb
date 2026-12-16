@@ -1,4 +1,6 @@
-import http from 'node:http';
+import https from 'node:https';
+import {readFileSync} from 'node:fs';
+import {Agent, fetch} from 'undici';
 process.loadEnvFile(new URL('./.env', import.meta.url));
 import {
   GATEWAY_CONNECTIONS_CHECKING_INTERVAL_MS,
@@ -20,6 +22,16 @@ import {
 } from './config.js';
 
 const JSON_CONTENT_TYPE = {'content-type': 'application/json'};
+const gatewayKey = readFileSync('../../localhost.key');
+const gatewayCertificate = readFileSync('../../localhost.crt');
+const gatewayCertifAuth = readFileSync('../../selfCA.crt');
+const upstreamAgent = new Agent({
+  connect: {
+    cert: gatewayCertificate,
+    key: gatewayKey,
+    ca: gatewayCertifAuth,
+  },
+});
 function sendResponse(response, statusCode, headers, body) {
   try {
     response.writeHead(statusCode, headers);
@@ -43,13 +55,16 @@ function serviceEndpointFor(requestUrl) {
     return SERVICE_ENDPOINTS.device + requestUrl;
 }
 
-const httpServer = http.createServer({
+const httpsServer = https.createServer({
+  key: gatewayKey,
+  cert: gatewayCertificate,
+  requestCert: false,
   connectionsCheckingInterval: GATEWAY_CONNECTIONS_CHECKING_INTERVAL_MS,
   headersTimeout: GATEWAY_HEADERS_TIMEOUT_MS,
   requestTimeout: GATEWAY_REQUEST_TIMEOUT_MS,
 });
 
-httpServer.on('request', async (request, response) => {
+httpsServer.on('request', async (request, response) => {
   response.on('error', error => {
     console.error('Gateway response error:', error);
   });
@@ -81,8 +96,8 @@ httpServer.on('request', async (request, response) => {
     responseFromService = await fetch(urlToServiceEndpoint, {
       method: request.method,
       headers: request.headers,
-      keepalive: true,
       body: requestBody,
+      dispatcher: urlToServiceEndpoint.startsWith('https:') ? upstreamAgent : undefined,
     });
   } catch (error) {
     // fetch() rejects with TypeError for upstream network failures.
@@ -107,6 +122,6 @@ httpServer.on('request', async (request, response) => {
   return sendResponse(response, responseFromService.status, responseHeaders, responseBody);
 });
 
-httpServer.listen(GATEWAY_PORT, () => {
-  console.log(`Honeycomb API gateway running on port ${GATEWAY_PORT}.`);
+httpsServer.listen(GATEWAY_PORT, () => {
+  console.log(`Honeycomb API gateway running on port ${GATEWAY_PORT} with HTTPS.`);
 });

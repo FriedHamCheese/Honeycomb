@@ -3,6 +3,8 @@ process.loadEnvFile(new URL('./.env', import.meta.url));
 
 import {uuidv7} from 'uuidv7';
 import {createHash}  from 'node:crypto'
+import {readFileSync} from 'node:fs';
+import {Agent, fetch} from 'undici';
 
 import {
   FIRST_CHARACTER,
@@ -124,6 +126,15 @@ export async function deviceSecretAuthenticationMiddleware(request, response, ne
 
 const cachedLoginByToken = new Map();
 const CACHED_LOGIN_TTL_MS = 60 * 1000;
+const userServiceUrl = new URL(process.env.AUTH_SERVICE_DOMAIN);
+userServiceUrl.protocol = 'https:';
+const userServiceAgent = new Agent({
+  connect: {
+    cert: readFileSync('../../localhost.crt'),
+    key: readFileSync('../../localhost.key'),
+    ca: readFileSync('../../selfCA.crt'),
+  },
+});
 
 export async function getCachedLogin(userToken){
   if(typeof userToken !== "string") return null;
@@ -145,9 +156,9 @@ export async function getCachedLogin(userToken){
           break;
       }
     } else {
-      const userAuthResponse = await fetch(`${process.env.AUTH_SERVICE_DOMAIN}/apiv1/user`, {
+      const userAuthResponse = await fetch(`${userServiceUrl.origin}/apiv1/user`, {
         headers: {Authorization: userToken},
-        keepalive: true,
+        dispatcher: userServiceAgent,
       });
       cachedLogin = userAuthResponse.ok ? await userAuthResponse.json() : null;
     }

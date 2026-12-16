@@ -1,7 +1,6 @@
 import {uuidv7} from 'uuidv7';
 import {createHash}  from 'node:crypto'
-import {env, loadEnvFile} from 'node:process';
-loadEnvFile();
+import {fetchDeviceService} from './deviceService.js';
 
 import {
   FIRST_CHARACTER,
@@ -61,9 +60,8 @@ export async function checkCachedLoginIsDeviceOwner(userLoginToken, deviceID){
     return false;
 
   try {
-    const deviceOwnershipResponse = await fetch(
-      `${env.DEVICE_SERVICE_DOMAIN}/apiv1/device/${deviceID}/isOwnedBy/${cachedLogin.userID}`,
-      {keepalive: true}
+    const deviceOwnershipResponse = await fetchDeviceService(
+      `/apiv1/device/${deviceID}/isOwnedBy/${cachedLogin.userID}`,
     );
     if(!deviceOwnershipResponse.ok)
       return false;
