@@ -1,0 +1,12 @@
+{
+  "name": "service-device-ws",
+  "type": "module",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "mysql2": "^3.27.0",
+    "ws": "^8.21.0"
+  }
+}

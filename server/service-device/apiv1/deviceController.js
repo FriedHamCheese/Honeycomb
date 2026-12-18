@@ -14,7 +14,7 @@ import {
   sqlConnectionPool,
 } from '../sqlConnectionPool.js'
 
-import {webSocketRouter} from './webSockets.js';
+import {putToDeviceViaBridge} from '../deviceWsBridge.js';
 
 import {
   FIRST_CHARACTER,
@@ -47,7 +47,9 @@ export async function addDatapoint(request, response){
     if(isCompositeDevice)
       response.status(HTTP_STATUS_FOR_BAD_REQUEST).send({error: `Cannot add datapoint to a composite device.`});
     else{
-      webSocketRouter.putToDevice(request.body, request.deviceIDInt);
+      putToDeviceViaBridge(request.body, request.deviceIDInt).catch(error => {
+        console.error('Unable to forward patch to device WebSocket:', error);
+      });
       response.status(HTTP_STATUS_FOR_CREATED).send({message: `Added datapoint to device ${request.deviceIDStr}`});
     }
   }catch(err){

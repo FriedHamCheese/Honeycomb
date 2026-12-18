@@ -7,6 +7,10 @@ export const sqlConnectionPool = await mysql.createPool({
   port: Number(process.env.SQL_PORT),
   user: process.env.SQL_USER,
   password: process.env.SQL_PASSWORD,
+  ssl:{
+    //when i no longer use docker
+    rejectUnauthorized: false
+  }
 });
 
 export const honeycombDBConnectionPool = await mysql.createPool({

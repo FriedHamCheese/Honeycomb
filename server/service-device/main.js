@@ -1,7 +1,6 @@
 process.loadEnvFile(new URL('./.env', import.meta.url));
 
 import {deviceRouter} from './apiv1/device.js';
-import {webSocketRouter} from './apiv1/webSockets.js';
 import {sqlConnectionPool} from './sqlConnectionPool.js'
 import {
   SERVICE_MAX_REQUEST_BODY_BYTES,
@@ -38,18 +37,15 @@ app.use(function uncaughtExceptionHandler(exception, request, response, next){
 });
 
 const httpsServer = https.createServer({
-  key: readFileSync('../../localhost.key'),
-  cert: readFileSync('../../localhost.crt'),
-  ca: readFileSync('../../selfCA.crt'),
+  key: readFileSync('../../localhost-key.pem'),
+  cert: readFileSync('../../localhost.pem'),
+  ca: readFileSync(process.env.CA_CERT_PATH),
   requestCert: true,
   rejectUnauthorized: true,
   connectionsCheckingInterval: GATEWAY_CONNECTIONS_CHECKING_INTERVAL_MS,
   headersTimeout: GATEWAY_HEADERS_TIMEOUT_MS,
   requestTimeout: GATEWAY_REQUEST_TIMEOUT_MS,
 }, app);
-
-webSocketRouter.createSocket(httpsServer, "/websocketapiv1");
-webSocketRouter.begin();
 
 const DEVICE_SERVICE_PORT = Number(process.env.DEVICE_SERVICE_PORT);
 httpsServer.listen(DEVICE_SERVICE_PORT, async () => {

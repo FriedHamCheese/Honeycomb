@@ -5,6 +5,17 @@ import {
   WEBSOCKET_MS_BEFORE_STALE,
 } from '../../../../constraints.js';
 import {setTimeout} from 'node:timers/promises';
+import https from 'node:https';
+import {readFileSync} from 'node:fs';
+import {loadEnvFile} from 'node:process';
+
+loadEnvFile(new URL('../../.env', import.meta.url));
+
+const deviceServiceTlsAgent = new https.Agent({
+  cert: readFileSync('../../../../localhost-client.pem'),
+  key: readFileSync('../../../../localhost-client-key.pem'),
+  ca: readFileSync(process.env.CA_CERT_PATH),
+});
 
 async function testWebSocketRouterToMCU(webSocketURL){
   const MAX_TIMEOUT_MS = 5000;
@@ -171,12 +182,23 @@ async function testWebSocketRouterToMCU(webSocketURL){
 }
 
 async function getWebSocketURL(){
-  const response = await fetch("http://localhost:5000/apiv1/device/webSocketURL");
-  if(!response.ok)
-    throw new Error(`Device service returned HTTP ${response.status} while resolving websocket URL.`);
+  const response = await new Promise((resolve, reject) => {
+    const request = https.get(
+      'https://localhost:5200/apiv1/device/webSocketURL',
+      {agent: deviceServiceTlsAgent},
+      resolve,
+    );
+    request.once('error', reject);
+  });
+  const responseChunks = [];
+  for await (const chunk of response)
+    responseChunks.push(chunk);
+  if(response.statusCode < 200 || response.statusCode >= 300)
+    throw new Error(`Device service returned HTTP ${response.statusCode} while resolving websocket URL.`);
 
-  const webSocketURL = await response.json();
-  return `http://${webSocketURL.domain}:${webSocketURL.port}${webSocketURL.path}`;
+  const webSocketURL = JSON.parse(Buffer.concat(responseChunks).toString('utf8'));
+  console.log(`https://${webSocketURL.domain}:${webSocketURL.port}${webSocketURL.path}`)
+  return `wss://localhost:${webSocketURL.port}${webSocketURL.path}`;
 }
 
 getWebSocketURL()

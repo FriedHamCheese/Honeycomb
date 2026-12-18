@@ -22,14 +22,13 @@ import {
 } from './config.js';
 
 const JSON_CONTENT_TYPE = {'content-type': 'application/json'};
-const gatewayKey = readFileSync('../../localhost.key');
-const gatewayCertificate = readFileSync('../../localhost.crt');
-const gatewayCertifAuth = readFileSync('../../selfCA.crt');
+const gatewayKey = readFileSync('../../localhost-client-key.pem');
+const gatewayCertificate = readFileSync('../../localhost-client.pem');
 const upstreamAgent = new Agent({
   connect: {
     cert: gatewayCertificate,
     key: gatewayKey,
-    ca: gatewayCertifAuth,
+    ca: readFileSync(process.env.CA_CERT_PATH),
   },
 });
 function sendResponse(response, statusCode, headers, body) {

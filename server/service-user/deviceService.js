@@ -8,9 +8,9 @@ deviceServiceUrl.protocol = 'https:';
 
 const deviceServiceAgent = new Agent({
   connect: {
-    cert: readFileSync('../../localhost.crt'),
-    key: readFileSync('../../localhost.key'),
-    ca: readFileSync('../../selfCA.crt'),
+    cert: readFileSync('../../localhost-client.pem'),
+    key: readFileSync('../../localhost-client-key.pem'),
+    ca: readFileSync(process.env.CA_CERT_PATH),
   },
 });
 

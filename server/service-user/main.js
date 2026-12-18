@@ -30,9 +30,9 @@ app.use(function uncaughtExceptionHandler(exception, request, response, next){
 });
 
 const httpsServer = https.createServer({
-  key: readFileSync('../../localhost.key'),
-  cert: readFileSync('../../localhost.crt'),
-  ca: readFileSync('../../selfCA.crt'),
+  key: readFileSync('../../localhost-key.pem'),
+  cert: readFileSync('../../localhost.pem'),
+  ca: readFileSync(env.CA_CERT_PATH),
   requestCert: true,
   rejectUnauthorized: true,
 }, app);

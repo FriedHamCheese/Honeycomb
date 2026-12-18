@@ -4,8 +4,10 @@ arduino/Honeycomb/secrets.hpp
 /server/apiv1 ref
 /server/service-user/node_modules
 server/service-device/.env
+server/service-device-ws/.env
 /server/api-gateway/node_modules
 /server/service-device/node_modules
+/server/service-device-ws/node_modules
 arduino/gcc-unittest/honeycomb_unittest.exe
 selfCA.key
 selfCA.crt
@@ -13,3 +15,7 @@ localhost.key
 localhost.ext
 localhost.csr
 localhost.crt
+localhost.pem
+localhost-key.pem
+localhost-client.pem
+localhost-client-key.pem
