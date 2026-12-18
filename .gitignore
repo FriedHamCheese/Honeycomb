@@ -19,3 +19,7 @@ localhost.pem
 localhost-key.pem
 localhost-client.pem
 localhost-client-key.pem
+.env
+.env.*
+!.env.example
+!.env.*.example
