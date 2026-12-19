@@ -11,6 +11,9 @@ class NetworkInterfaceMock{
   inline NetworkInterfaceMock() noexcept {
 
   }
+  
+  inline void setInsecure() noexcept{
+  }
 };
 
 template <class NetworkInterface, class StringT>

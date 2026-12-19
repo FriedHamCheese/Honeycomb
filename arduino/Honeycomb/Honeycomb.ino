@@ -2,6 +2,7 @@
 #include "ArduinoJson.h"
 #include "Honeycomb.hpp"
 
+#include <WiFiClientSecure.h>
 #include <ArduinoHttpClient.h>
 
 #include <ESP8266WiFi.h>
@@ -9,7 +10,7 @@
 const uint16_t honeycombNetworkBufferBytes = 1024;
 const uint16_t msBeforeServerStale = 5000;
 HoneycombClient<
-  HttpClient, WebSocketClient, WiFiClient, String, decltype(Serial), honeycombNetworkBufferBytes
+  HttpClient, WebSocketClient, BearSSL::WiFiClientSecure, String, decltype(Serial), honeycombNetworkBufferBytes
 > honeycombClient(
   secrets::serverAddress, 
   secrets::serverPort, 
@@ -31,6 +32,11 @@ void setup() {
 }
 
 void loop() {
+  Serial.print("Free heap: ");
+  Serial.println(ESP.getFreeHeap());
+  Serial.print("Largest block: ");
+  Serial.println(ESP.getMaxFreeBlockSize());  
+
   delay(3500);
 
   const auto wifiStatus = WiFi.status();
@@ -123,7 +129,7 @@ void loop() {
     }
   }
 
-  constexpr bool patchToServer = false;
+  constexpr bool patchToServer = true;
   if(patchToServer){
     newDatapointToServer["temperature_celsius"] = 27.0;
     newDatapointToServer["relative_humidity_percent"] = 80.0;

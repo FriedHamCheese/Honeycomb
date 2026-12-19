@@ -6,8 +6,8 @@ loadEnvFile('./.env');
 
 const bridgeAgent = new Agent({
   connect: {
-    cert: readFileSync('../../localhost.pem'),
-    key: readFileSync('../../localhost-key.pem'),
+    cert: readFileSync('../../localhost-client.pem'),
+    key: readFileSync('../../localhost-client-key.pem'),
     ca: readFileSync(env.CA_CERT_PATH),
   },
 });

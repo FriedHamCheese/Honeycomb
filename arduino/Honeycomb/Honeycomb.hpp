@@ -139,7 +139,7 @@ class HoneycombClient{
   char scratchpadBuffer[scratchpadBufferBytes];
   NetworkInterface httpWiFiClient;
   HttpClientInterface httpClient;
-  NetworkInterface webSocketWiFiClient;
+  // Reuse the HTTP client here; a second network client can exhaust RAM.
   WebSocketClientInterface webSocketConnection;
   SerialInterface* serial;
   const char* deviceSecret;

@@ -22,8 +22,7 @@ HoneycombClient<
 )
 : httpWiFiClient(),
   httpClient(httpWiFiClient, serverURL, serverPort),
-  webSocketWiFiClient(),
-  webSocketConnection(webSocketWiFiClient, serverURL, 80),
+  webSocketConnection(httpWiFiClient, serverURL, 80),
   serial(serial),
   deviceSecret(deviceSecret),
   deviceID(deviceID),
@@ -32,6 +31,7 @@ HoneycombClient<
   connected(false),
   authenticated(false)
 {
+  httpWiFiClient.setInsecure();
 }
 
 template <
@@ -45,10 +45,6 @@ template <
 HoneycombError HoneycombClient<
   HttpClientInterface, WebSocketClientInterface, NetworkInterface, StringT, SerialInterface, scratchpadBufferBytes
 >::begin(){
-  //why?
-  this->httpClient.flush();
-  this->httpClient.stop();
-
   this->authenticated = false;
   this->connected = false;
   
@@ -73,9 +69,9 @@ HoneycombError HoneycombClient<
   );
   if(responseObjectIncorrectTypes)
     return HoneycombError::httpInvalidServerResponseBody;
-  
+
   this->webSocketConnection = WebSocketClientInterface(
-    this->webSocketWiFiClient, responseJson["domain"].as<const char*>(), responseJson["port"].as<uint16_t>()
+    this->httpWiFiClient, responseJson["domain"].as<const char*>(), responseJson["port"].as<uint16_t>()
   );
   
   const int connectionBeginError = this->webSocketConnection.begin(responseJson["path"].as<const char*>());

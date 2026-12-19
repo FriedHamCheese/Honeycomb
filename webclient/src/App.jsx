@@ -22,7 +22,7 @@ export default function App(){
     sessionStorage.removeItem("userSessionToken");
   }
   
-  const APIBaseURL = "http://localhost:5000";
+  const APIBaseURL = "https://localhost:5000";
   
   return (
     <BrowserRouter>
